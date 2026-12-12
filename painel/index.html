@@ -623,9 +623,9 @@ function renderResult(r) {
     body = '<p class="small muted">Sem telefone no mapa. Use “Cadastrar clínica à mão” se achar o número.</p>';
   } else if (!l || pubState(l) !== "ok") {
     body = (l ? '<label class="field">Nome no site<input data-lead="displayName" data-id="' + esc(l.id) + '" value="' + esc(l.displayName) + '"></label>' : "") +
-      '<button class="btn btn--primary" data-action="gen" data-pid="' + id + '"' + (ui.busy || !ghReady() ? " disabled" : "") + ">" +
+      '<button class="btn btn--primary" data-action="gen" data-pid="' + id + '"' + (ui.busy ? " disabled" : "") + ">" +
       icon("upload") + (ui.busy ? "Gerando site…" : "Gerar site") + "</button>" +
-      (!ghReady() ? '<p class="small muted">Coloque o token do GitHub em Config para gerar sites.</p>' : "");
+      (!ghReady() ? '<p class="small" style="color:var(--hot);margin:0">Este aparelho ainda não tem o token do GitHub (fica salvo por aparelho).</p>' : "");
   } else {
     if (ui.drafts[l.id] == null) ui.drafts[l.id] = fillTemplate(l);
     body = '<div class="row small"><a href="' + esc(siteLink(l)) + '" target="_blank" rel="noopener">' + esc(siteLink(l)) + "</a></div>" +
@@ -773,6 +773,13 @@ document.addEventListener("click", function (e) {
     case "gen": {
       var place = (ui.results || []).filter(function (r) { return r.placeId === a.getAttribute("data-pid"); })[0];
       if (!place) break;
+      if (!ghReady()) {
+        ui.tab = "config"; render();
+        var tk = $('[data-setting="ghToken"]');
+        if (tk) { tk.scrollIntoView({ block: "center" }); tk.focus(); }
+        toast("Cole o token do GitHub aqui (ou importe o backup do PC) e volte para gerar o site.");
+        break;
+      }
       var existing = getLead(place.placeId);
       if (existing) { publish([existing]); break; }
       var c = Object.assign({}, place); delete c.named;
