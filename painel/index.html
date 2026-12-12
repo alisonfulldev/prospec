@@ -61,6 +61,13 @@ h2{margin:0 0 .6rem;font-size:1.1rem;letter-spacing:-.02em}
 .item input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--green);margin-top:.1rem}
 .item__body{display:grid;gap:.3rem;min-width:0}
 .item__body strong{overflow-wrap:anywhere}
+.item--flow{grid-template-columns:1fr;padding:0;overflow:hidden}
+.item__head{display:grid;gap:.3rem;text-align:left;background:none;border:0;padding:.8rem .9rem;cursor:pointer;width:100%;min-width:0}
+.item__head strong{overflow-wrap:anywhere}
+.item--flow.is-open{border-color:#7fd7b8;box-shadow:0 6px 20px #124d4114}
+.item--flow.is-open .item__head{background:#f4fcf8}
+.item__flow{display:grid;gap:.7rem;padding:.2rem .9rem .9rem}
+.item__flow a{overflow-wrap:anywhere}
 .queue{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.25rem;align-items:start}
 .queue .card{display:grid;gap:.8rem}
 .queue p{margin:0}
@@ -93,7 +100,7 @@ code{background:var(--soft);padding:.05rem .3rem;border-radius:4px;font-size:.85
 @media (max-width:40rem){
   main{padding:.75rem;padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
   .card{padding:.9rem}
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:.35rem .35rem calc(.35rem + env(safe-area-inset-bottom));overflow:visible;box-shadow:0 -6px 20px #0f2b2412}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:.35rem .35rem calc(.35rem + env(safe-area-inset-bottom));overflow:visible;box-shadow:0 -6px 20px #0f2b2412}
   .tabs button{border-radius:12px;padding:.6rem .2rem;font-size:.74rem;white-space:normal;line-height:1.2}
   .toast{bottom:calc(5rem + env(safe-area-inset-bottom))}
   .toolbar .spacer{display:none}
@@ -539,7 +546,7 @@ function queue() {
 
 function renderTabs() {
   var q = db.leads.filter(function (l) { return l.status === "novo" && l.whatsapp; }).length;
-  var tabs = [["buscar", "Buscar"], ["fila", "Enviar 1 a 1" + (q ? " (" + q + ")" : "")], ["leads", "Leads (" + db.leads.length + ")"], ["config", "Config"]];
+  var tabs = [["buscar", "Buscar"], ["leads", "Enviados (" + db.leads.filter(function (l) { return l.sentAt; }).length + ")"], ["config", "Config"]];
   $("#tabs").innerHTML = tabs.map(function (t) {
     return '<button data-tab="' + t[0] + '" class="' + (ui.tab === t[0] ? "is-active" : "") + '">' + esc(t[1]) + "</button>";
   }).join("");
@@ -565,25 +572,13 @@ function renderSearch() {
 
   if (rows) {
     var visible = visibleResults();
-    var chosen = visible.filter(function (r) { return ui.selected[r.placeId]; });
     html += '<section class="card"><div class="toolbar" style="margin-top:0">' +
       '<label class="chk"><input type="checkbox" data-filter="noSite"' + (f.noSite ? " checked" : "") + '>Só sem site</label>' +
       '<label class="chk"><input type="checkbox" data-filter="mobile"' + (f.mobile ? " checked" : "") + '>Só celular</label>' +
-      '<label class="chk"><input type="checkbox" data-filter="hideSaved"' + (f.hideSaved ? " checked" : "") + '>Esconder já salvas</label>' +
-      '<span class="muted small">' + visible.length + " de " + rows.length + "</span><span class=spacer></span>" +
-      '<button class="btn btn--ghost" data-action="selAll">Marcar ' + Math.min(30, visible.filter(function (r) { return !getLead(r.placeId); }).length) + '</button><button class="btn btn--ghost" data-action="selNone">Limpar</button>' +
-      '<button class="btn btn--primary" data-action="saveSel"' + (chosen.length && !ui.busy ? "" : " disabled") + ">Salvar " + chosen.length + (ghReady() ? " e publicar" : "") + "</button></div>" +
+      '<label class="chk"><input type="checkbox" data-filter="hideSaved"' + (f.hideSaved ? " checked" : "") + '>Esconder já enviadas</label>' +
+      '<span class="muted small">' + visible.length + " clínicas · toque numa para gerar o site</span></div>" +
       (visible.length > 200 ? '<p class="muted small">Mostrando 200 de ' + visible.length + ". Filtre por cidade ou estado para ver as outras.</p>" : "") +
-      '<ul class="list">' + (visible.slice(0, 200).map(function (r) {
-        var saved = getLead(r.placeId);
-        return '<li class="item' + (ui.selected[r.placeId] ? " is-selected" : "") + '"><input type="checkbox" data-pick="' + esc(r.placeId) + '"' + (ui.selected[r.placeId] ? " checked" : "") + ">" +
-          '<div class="item__body"><strong>' + esc(r.name) + '</strong><span class="muted small">' + esc(r.address) + '</span><div class="badges">' +
-          (r.rating != null ? '<span class="badge">★ ' + rate(r.rating) + " (" + r.ratingCount + ")</span>" : '<span class="badge">sem nota</span>') +
-          (r.website ? '<a class="badge" href="' + esc(r.website) + '" target="_blank" rel="noreferrer">tem site ↗</a>' : '<span class="badge badge--hot">sem site</span>') +
-          (r.whatsapp ? '<span class="badge ' + (r.isMobile ? "badge--ok" : "") + '">' + (r.isMobile ? "celular " : "fixo ") + formatPhone(r.whatsapp) + "</span>" : '<span class="badge badge--bad">sem telefone</span>') +
-          (saved ? '<span class="badge badge--dark">já salva · ' + STATUS[saved.status] + "</span>" : "") +
-          "</div></div></li>";
-      }).join("") || '<li class="muted">Nada com esses filtros.</li>') + "</ul></section>";
+      '<ul class="list">' + (visible.slice(0, 200).map(renderResult).join("") || '<li class="muted">Nada com esses filtros.</li>') + "</ul></section>";
   }
 
   var manual = '<section class="card"><details><summary>Cadastrar clínica à mão</summary>' +
@@ -605,8 +600,43 @@ function renderSearch() {
 function visibleResults() {
   var f = ui.filters;
   return (ui.results || []).filter(function (r) {
-    return (!f.noSite || !r.website) && (!f.mobile || r.isMobile) && (!f.hideSaved || !getLead(r.placeId));
+    var l = getLead(r.placeId);
+    if (r.placeId === ui.open) return true; // não some enquanto está aberta
+    return (!f.noSite || !r.website) && (!f.mobile || r.isMobile) && (!f.hideSaved || !l || l.status === "novo");
   });
+}
+
+/** Uma clínica da busca: toca para abrir → Gerar site → mensagem pronta → Enviar no WhatsApp. */
+function renderResult(r) {
+  var l = getLead(r.placeId), open = ui.open === r.placeId, id = esc(r.placeId);
+  var head = '<button type="button" class="item__head" data-action="toggle" data-pid="' + id + '">' +
+    "<strong>" + esc(l ? l.displayName : r.name) + '</strong><span class="muted small">' + esc(r.address) + '</span><span class="badges">' +
+    (r.rating != null ? '<span class="badge">★ ' + rate(r.rating) + " (" + r.ratingCount + ")</span>" : "") +
+    (r.website ? '<span class="badge">tem site</span>' : '<span class="badge badge--hot">sem site</span>') +
+    (r.whatsapp ? '<span class="badge ' + (r.isMobile ? "badge--ok" : "") + '">' + (r.isMobile ? "celular " : "fixo ") + formatPhone(r.whatsapp) + "</span>" : '<span class="badge badge--bad">sem telefone</span>') +
+    (l && l.sentAt ? '<span class="badge badge--dark">enviado ' + timeAgo(l.sentAt) + "</span>" : l ? '<span class="badge badge--ok">site gerado</span>' : "") +
+    "</span></button>";
+  if (!open) return '<li class="item item--flow">' + head + "</li>";
+
+  var body;
+  if (!r.whatsapp) {
+    body = '<p class="small muted">Sem telefone no mapa. Use “Cadastrar clínica à mão” se achar o número.</p>';
+  } else if (!l || pubState(l) !== "ok") {
+    body = (l ? '<label class="field">Nome no site<input data-lead="displayName" data-id="' + esc(l.id) + '" value="' + esc(l.displayName) + '"></label>' : "") +
+      '<button class="btn btn--primary" data-action="gen" data-pid="' + id + '"' + (ui.busy || !ghReady() ? " disabled" : "") + ">" +
+      icon("upload") + (ui.busy ? "Gerando site…" : "Gerar site") + "</button>" +
+      (!ghReady() ? '<p class="small muted">Coloque o token do GitHub em Config para gerar sites.</p>' : "");
+  } else {
+    if (ui.drafts[l.id] == null) ui.drafts[l.id] = fillTemplate(l);
+    body = '<div class="row small"><a href="' + esc(siteLink(l)) + '" target="_blank" rel="noopener">' + esc(siteLink(l)) + "</a></div>" +
+      (ui.live[l.id] === "wait" ? '<p class="small muted">O link entra no ar em cerca de 1 minuto. Pode enviar já.</p>' : "") +
+      '<label class="field">Mensagem<textarea class="draft" data-id="' + esc(l.id) + '" rows="7">' + esc(ui.drafts[l.id]) + "</textarea></label>" +
+      '<a class="btn btn--whats" data-send="' + esc(l.id) + '" target="_blank" rel="noopener" data-action="send" data-id="' + esc(l.id) + '" href="' + esc(waLink(l.whatsapp, ui.drafts[l.id])) + '">' +
+      icon("whatsapp") + (l.sentAt ? "Enviar de novo" : "Enviar no WhatsApp") + "</a>" +
+      '<div class="row"><a class="btn btn--ghost" href="' + esc(previewLink(l)) + '" target="_blank">Ver site</a>' +
+      '<button class="btn btn--ghost" data-action="copy" data-id="' + esc(l.id) + '">Copiar link</button></div>';
+  }
+  return '<li class="item item--flow is-open">' + head + '<div class="item__flow">' + body + "</div></li>";
 }
 
 function renderOsmForm() {
@@ -734,6 +764,27 @@ document.addEventListener("click", function (e) {
   if (!a) return;
   var id = a.getAttribute("data-id"), l = id && getLead(id);
   switch (a.getAttribute("data-action")) {
+    case "toggle": {
+      var pid = a.getAttribute("data-pid");
+      ui.open = ui.open === pid ? null : pid;
+      render();
+      break;
+    }
+    case "gen": {
+      var place = (ui.results || []).filter(function (r) { return r.placeId === a.getAttribute("data-pid"); })[0];
+      if (!place) break;
+      var existing = getLead(place.placeId);
+      if (existing) { publish([existing]); break; }
+      var c = Object.assign({}, place); delete c.named;
+      ui.busy = true; render();
+      fillCities([c]).then(function (ps) {
+        delete ps[0].lat; delete ps[0].lon;
+        var lead = addLeads(ps, ui.query)[0];
+        ui.busy = false;
+        publish([lead]);
+      });
+      break;
+    }
     case "selAll":
       visibleResults().filter(function (r) { return !getLead(r.placeId); }).slice(0, 30)
         .forEach(function (r) { ui.selected[r.placeId] = true; });
@@ -824,9 +875,9 @@ document.addEventListener("change", function (e) {
 
 document.addEventListener("input", function (e) {
   var el = e.target;
-  if (el.id === "draft") {
+  if (el.id === "draft" || el.classList.contains("draft")) {
     ui.drafts[el.getAttribute("data-id")] = el.value;
-    var l = getLead(el.getAttribute("data-id")), btn = $("#sendBtn");
+    var l = getLead(el.getAttribute("data-id")), btn = $("#sendBtn") || $('[data-send="' + el.getAttribute("data-id") + '"]');
     if (btn && l) btn.href = waLink(l.whatsapp, el.value);
   } else if (el.id === "leadSearch") { ui.leadSearch = el.value; render(); }
 });
@@ -859,7 +910,7 @@ document.addEventListener("submit", function (e) {
     var wa = toWhatsapp(fd.get("phone"));
     if (!wa.number) { toast("Telefone inválido: use DDD + número."); return; }
     var rating = parseFloat(String(fd.get("rating") || "").replace(",", "."));
-    var leads = addLeads([{
+    var mplace = {
       placeId: "manual-" + rand(10), name: String(fd.get("name")).trim(), address: String(fd.get("address") || "").trim(),
       neighborhood: String(fd.get("neighborhood") || "").trim() || null, city: String(fd.get("city") || "").trim() || null,
       state: String(fd.get("state") || "").trim().toUpperCase() || null, phone: String(fd.get("phone")).trim(),
@@ -867,7 +918,10 @@ document.addEventListener("submit", function (e) {
       ratingCount: parseInt(fd.get("ratingCount"), 10) || 0,
       hours: String(fd.get("hours") || "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean),
       reviews: [], mapsUrl: null, businessStatus: null
-    }], "manual");
+    };
+    var leads = addLeads([mplace], "manual");
+    ui.results = [mplace].concat(ui.results || []);
+    ui.open = mplace.placeId;
     form.reset();
     toast(leads[0].displayName + " adicionada.");
     if (ghReady()) publish(leads); else render();
