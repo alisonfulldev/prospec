@@ -418,14 +418,13 @@ function renderTabs() {
 
 function setupWarnings() {
   var s = db.settings, w = [];
-  if (!s.googleKey) w.push("Sem chave do Google: dá para cadastrar clínicas à mão (abaixo), mas não buscar.");
   if (!ghReady()) w.push("GitHub não configurado: as prévias não são publicadas.");
   if (!base()) w.push("Defina a “URL pública” em Config (ex.: https://seuusuario.github.io/prospec/).");
   return w.length ? '<div class="warn">' + w.map(esc).join("<br>") + ' <a href="#" data-tab="config">Abrir Config</a></div>' : "";
 }
 
 function renderSearch() {
-  var f = ui.filters, rows = ui.results;
+  var f = ui.filters, rows = ui.results, hasKey = Boolean(db.settings.googleKey);
   var html = setupWarnings() +
     '<section class="card"><form id="searchForm" class="grid2">' +
     '<label class="field">O que<input name="term" value="' + esc(ui.term || "dentista") + '"></label>' +
@@ -459,7 +458,9 @@ function renderSearch() {
       }).join("") || '<li class="muted">Nada com esses filtros.</li>') + "</ul></section>";
   }
 
-  html += '<section class="card"><details><summary>Cadastrar clínica à mão</summary><form id="manualForm" class="grid2" style="margin-top:.8rem">' +
+  var manual = '<section class="card"><details' + (hasKey ? "" : " open") + '><summary>' + (hasKey ? "Cadastrar clínica à mão" : "Cadastrar clínica") + "</summary>" +
+    (hasKey ? "" : '<p class="muted small" style="margin:.5rem 0 0">Abra a clínica no Google Maps e copie os dados para cá. Só nome e WhatsApp são obrigatórios.</p>') +
+    '<form id="manualForm" class="grid2" style="margin-top:.8rem">' +
     '<label class="field">Nome da clínica*<input name="name" required></label>' +
     '<label class="field">WhatsApp / telefone*<input name="phone" inputmode="tel" required placeholder="(11) 99999-0000"></label>' +
     '<label class="field">Endereço<input name="address"></label>' +
@@ -469,8 +470,10 @@ function renderSearch() {
     '<label class="field">Nota no Google<input name="rating" inputmode="decimal" placeholder="4,8"></label>' +
     '<label class="field">Nº de avaliações<input name="ratingCount" inputmode="numeric"></label>' +
     '<label class="field" style="grid-column:1/-1">Horários (um por linha)<textarea name="hours" rows="3" placeholder="segunda a sexta: 08:00–18:00"></textarea></label>' +
-    '<div><button class="btn btn--primary">Adicionar</button></div></form></details></section>';
-  return html;
+    '<div><button class="btn btn--primary">Adicionar' + (ghReady() ? " e publicar" : "") + "</button></div></form></details></section>";
+  if (hasKey) return html + manual;
+  return setupWarnings() + manual +
+    '<section class="card"><details><summary>Busca automática no Google</summary><p class="muted small">Precisa de uma chave do Google em Config. Sem ela, cadastre as clínicas acima.</p></details></section>';
 }
 
 function renderQueue() {
