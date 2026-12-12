@@ -296,7 +296,7 @@ function searchGoogle(where, term, wide) {
 /* ================= OpenStreetMap (sem chave) ================= */
 
 var OSM_CACHE = "iadonto-osm-br-v1";
-var OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+var OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 var OSM_QUERY = '[out:json][timeout:180];area["ISO3166-1"="BR"][admin_level=2]->.br;' +
   '(nwr["amenity"="dentist"](area.br);nwr["healthcare"="dentist"](area.br););out tags center;';
 var osmData = null;
@@ -364,20 +364,25 @@ function mapOsm(e) {
 
 function loadOsm() {
   if (osmData) return Promise.resolve(osmData);
-  try {
-    var c = JSON.parse(localStorage.getItem(OSM_CACHE) || "null");
-    if (c && Date.now() - c.at < 86400000) { osmData = c.rows; return Promise.resolve(osmData); }
-  } catch (e) {}
-  function attempt(i) {
-    return fetch(OVERPASS[i], { method: "POST", body: new URLSearchParams({ data: OSM_QUERY }) })
-      .then(function (r) { if (!r.ok) throw new Error("OpenStreetMap respondeu " + r.status); return r.json(); })
-      .catch(function (err) { if (i + 1 < OVERPASS.length) return attempt(i + 1); throw err; });
+  try { localStorage.removeItem(OSM_CACHE); } catch (e) {}
+  function json(r) {
+    return r.text().then(function (t) {
+      if (!r.ok || t.trim().charAt(0) !== "{") throw new Error("servidor ocupado (" + r.status + ")");
+      return JSON.parse(t);
+    });
   }
-  return attempt(0).then(function (j) {
-    osmData = (j.elements || []).map(mapOsm).filter(function (r) { return r.named; });
-    try { localStorage.setItem(OSM_CACHE, JSON.stringify({ at: Date.now(), rows: osmData })); } catch (e) {}
-    return osmData;
-  });
+  function live(i) {
+    return fetch(OVERPASS[i], { method: "POST", body: new URLSearchParams({ data: OSM_QUERY }) }).then(json)
+      .catch(function (err) { if (i + 1 < OVERPASS.length) return live(i + 1); throw err; });
+  }
+  // 1º: arquivo do próprio site (atualizado toda semana pelo GitHub Actions). 2º: Overpass ao vivo.
+  return fetch("../dados/dentistas-osm.json", { cache: "no-cache" }).then(json)
+    .catch(function () { return live(0); })
+    .then(function (j) {
+      osmData = (j.elements || []).map(mapOsm).filter(function (r) { return r.named; });
+      ui.osmDate = j.atualizado || null;
+      return osmData;
+    });
 }
 
 function searchOsm(city, uf, onlyPhone) {
@@ -613,7 +618,7 @@ function renderOsmForm() {
     '<div class="row" style="align-self:end"><label class="chk"><input type="checkbox" name="phone"' + (o.phone ? " checked" : "") + '>Só com telefone</label>' +
     '<button class="btn btn--primary"' + (ui.busy ? " disabled" : "") + ">" + icon("search") + (ui.busy ? "Carregando…" : "Buscar") + "</button></div></form>" +
     '<p class="muted small" style="margin:.6rem 0 0">Fonte: OpenStreetMap (grátis, sem chave). ' +
-    (ui.busy ? "Baixando os dentistas do Brasil, pode levar até 1 minuto na primeira vez…" : "A primeira busca baixa a lista do Brasil todo; depois filtra na hora. Nem toda clínica está no mapa e não há nota do Google.") +
+    (ui.busy ? "Carregando a lista de dentistas…" : "Lista do Brasil todo do OpenStreetMap. Nem toda clínica está no mapa e não há nota do Google.") +
     "</p></section>";
 }
 
