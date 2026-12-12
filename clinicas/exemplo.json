@@ -1,0 +1,26 @@
+{
+  "nome": "Odonto Vida",
+  "bairro": "Moema",
+  "cidade": "São Paulo",
+  "uf": "SP",
+  "endereco": "Av. Exemplo, 123 - Moema, São Paulo - SP",
+  "telefone": "(11) 99999-0000",
+  "whatsapp": "5511999990000",
+  "nota": 4.8,
+  "totalAvaliacoes": 132,
+  "horarios": [
+    "segunda-feira: 08:00–19:00",
+    "terça-feira: 08:00–19:00",
+    "quarta-feira: 08:00–19:00",
+    "quinta-feira: 08:00–19:00",
+    "sexta-feira: 08:00–18:00",
+    "sábado: 08:00–12:00",
+    "domingo: Fechado"
+  ],
+  "avaliacoes": [
+    { "autor": "Paciente A", "nota": 5, "texto": "Atendimento excelente do começo ao fim, equipe muito atenciosa e explicou cada etapa do tratamento com calma." },
+    { "autor": "Paciente B", "nota": 5, "texto": "Fiz meu clareamento aqui e amei o resultado. Clínica limpa, pontual e com profissionais muito cuidadosos." },
+    { "autor": "Paciente C", "nota": 4, "texto": "Ótima experiência com o aparelho, sempre me atenderam no horário e tiraram todas as dúvidas pelo WhatsApp." }
+  ],
+  "whatsappIadonto": null
+}

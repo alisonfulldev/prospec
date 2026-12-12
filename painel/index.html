@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#124d41">
+<title>Prospecção · IAdonto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#124d41;--deep:#0f2b24;--green:#087b4d;--mint:#cff7ea;--soft:#f5f4ec;--line:#d9e4dd;--muted:#557168;--hot:#c2410c;--bad:#b42318;--whats:#1fa855}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Manrope',system-ui,sans-serif;background:var(--soft);color:var(--ink);font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.icon{width:1.1rem;height:1.1rem;flex:none}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:.6rem 1rem;padding-top:max(.6rem,env(safe-area-inset-top))}
+.top__row{display:flex;align-items:center;gap:1rem;max-width:90rem;margin:0 auto;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.4rem;font-weight:800;letter-spacing:-.03em}
+.brand .icon{color:var(--green);width:1.3rem;height:1.3rem}
+.brand span{color:var(--muted);font-weight:600}
+.tabs{display:flex;gap:.2rem;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:0;border-radius:999px;padding:.5rem .85rem;font-weight:700;font-size:.86rem;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button.is-active{background:var(--mint);color:var(--ink)}
+main{padding:1rem;max-width:90rem;margin:0 auto;padding-bottom:5rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem}
+.card+.card{margin-top:1rem}
+.muted{color:var(--muted)}
+.small{font-size:.8rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+h2{margin:0 0 .6rem;font-size:1.1rem;letter-spacing:-.02em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border-radius:999px;padding:.6rem 1rem;font-weight:800;font-size:.85rem;cursor:pointer;border:1px solid transparent;text-decoration:none;white-space:nowrap}
+.btn:disabled,.btn.is-disabled{opacity:.45;pointer-events:none}
+.btn--primary{background:var(--green);color:#fff}
+.btn--ghost{background:#fff;border-color:var(--line)}
+.btn--danger{color:var(--bad)}
+.btn--whats{background:var(--whats);color:#fff;padding:.85rem 1.1rem;font-size:.95rem;width:100%}
+.btn--whats .icon{width:1.3rem;height:1.3rem}
+.field{display:grid;gap:.3rem;font-size:.76rem;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.field input,.field textarea,.field select,.input{border:1px solid var(--line);border-radius:10px;padding:.62rem .75rem;background:#fff;font-weight:500;font-size:16px;color:var(--ink);width:100%;min-width:0}
+.field textarea{resize:vertical;line-height:1.45}
+.field input:focus,.field textarea:focus,.input:focus{outline:2px solid #2aae8a;outline-offset:1px;border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.75rem}
+.chk{display:inline-flex;gap:.4rem;align-items:center;font-size:.85rem;font-weight:600;cursor:pointer}
+.chk input{accent-color:var(--green);width:1.05rem;height:1.05rem}
+.badges{display:flex;flex-wrap:wrap;gap:.3rem}
+.badge{display:inline-flex;align-items:center;font-size:.72rem;font-weight:700;padding:.18rem .55rem;border-radius:999px;background:var(--soft);color:var(--muted);text-decoration:none;border:1px solid var(--line);white-space:nowrap}
+.badge--hot{background:#fff1e8;color:var(--hot);border-color:#fbd5bd}
+.badge--ok{background:#e9f8f0;color:var(--green);border-color:#bfe9d4}
+.badge--bad{background:#fdecec;color:var(--bad);border-color:#f6c9c9}
+.badge--dark{background:var(--deep);color:#e6faf3;border-color:var(--deep)}
+.toolbar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.9rem 0}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.item{display:grid;grid-template-columns:auto 1fr;gap:.7rem;border:1px solid var(--line);border-radius:12px;padding:.75rem .85rem;background:#fff}
+.item.is-selected{border-color:#7fd7b8;background:#f4fcf8}
+.item input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--green);margin-top:.1rem}
+.item__body{display:grid;gap:.3rem;min-width:0}
+.item__body strong{overflow-wrap:anywhere}
+.queue{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.25rem;align-items:start}
+.queue .card{display:grid;gap:.8rem}
+.queue p{margin:0}
+.phone{width:380px;height:min(760px,calc(100vh - 6rem));border-radius:34px;border:10px solid var(--deep);overflow:hidden;background:#fff;box-shadow:0 20px 50px #0f2b2430;position:sticky;top:4.5rem}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+.pub{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.85rem;font-weight:700;padding:.6rem .75rem;border-radius:10px;background:var(--soft)}
+.pub--ok{background:#e9f8f0;color:var(--green)}
+.pub--wait{background:#fff7e6;color:#7a4b00}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.32rem .7rem;font-size:.78rem;font-weight:700;cursor:pointer;color:var(--muted)}
+.chips button.is-active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lead{display:grid;gap:.5rem;border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;background:#fff}
+.lead__head{display:flex;gap:.6rem;align-items:start;justify-content:space-between}
+.lead__head strong{overflow-wrap:anywhere}
+.lead__actions{display:flex;gap:.3rem;flex-wrap:wrap}
+.lead__actions .btn{padding:.42rem .75rem;font-size:.78rem}
+.status{border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;font-size:.8rem;font-weight:700;background:#fff}
+.status--enviado{background:#eef4ff;border-color:#c9d8f6}
+.status--respondeu,.status--reuniao{background:#e9f8f0;border-color:#bfe9d4}
+.status--fechou{background:var(--green);color:#fff;border-color:var(--green)}
+.status--descartado{color:#98a29e}
+.notes{border:1px dashed var(--line);border-radius:8px;padding:.4rem .55rem;font-size:16px;width:100%;background:transparent}
+.bubble{white-space:pre-wrap;background:#d9fdd3;color:#111b21;border-radius:10px 10px 10px 2px;padding:.7rem .9rem;font-size:.9rem;line-height:1.45;max-width:30rem}
+.toast{position:fixed;bottom:max(1rem,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--deep);color:#e6faf3;padding:.7rem 1.1rem;border-radius:999px;font-size:.88rem;box-shadow:0 10px 30px #0f2b2440;z-index:50;max-width:calc(100% - 2rem);text-align:center}
+.warn{background:#fff7e6;border:1px solid #f3dca8;color:#7a4b00;border-radius:12px;padding:.7rem .9rem;font-size:.85rem;margin-bottom:1rem}
+.empty{text-align:center;padding:2.5rem 1rem;display:grid;gap:.6rem;justify-items:center}
+details summary{cursor:pointer;font-weight:800}
+code{background:var(--soft);padding:.05rem .3rem;border-radius:4px;font-size:.85em}
+@media (max-width:64rem){.queue{grid-template-columns:1fr}.phone{display:none}}
+@media (max-width:40rem){main{padding:.75rem;padding-bottom:5rem}.card{padding:.9rem}.brand span{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top__row">
+  <div class="brand"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2C8 1 4.2 3.7 4.2 8c0 2.6 1.4 4.1 2 7.2.5 2.9 1.1 5.8 2.7 5.8 1.5 0 1.1-6.2 3.1-6.2s1.6 6.2 3.1 6.2c1.6 0 2.2-2.9 2.7-5.8.6-3.1 2-4.6 2-7.2 0-4.3-3.8-7-7.8-3.8Z"/></svg>IAdonto <span>Prospecção</span></div>
+  <nav class="tabs" id="tabs"></nav>
+</div></header>
+<main id="main"></main>
+<div id="toast"></div>
+
+<script>
+(function () {
+"use strict";
+
+/* ================= estado ================= */
+
+var KEY = "iadonto-prospec-v1";
+var DEFAULT_TEMPLATE =
+  "Olá, tudo bem? Aqui é {remetente}, da IAdonto.\n\n" +
+  "Montei uma prévia de como poderia ficar o site da {clinica}, usando as informações que vocês já têm no Google:\n" +
+  "{link}\n\n" +
+  "É só uma demonstração, sem compromisso. Posso te mostrar como deixar ele no ar?";
+var STATUS = { novo: "Novo", enviado: "Enviado", respondeu: "Respondeu", reuniao: "Reunião", fechou: "Fechou", descartado: "Descartado" };
+
+function guessBase() {
+  if (!/^https?:/.test(location.protocol)) return "";
+  return location.origin + location.pathname.replace(/painel\/.*$/, "");
+}
+
+var db = load();
+function load() {
+  var d = {};
+  try { d = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  d.leads = d.leads || [];
+  d.settings = Object.assign({
+    googleKey: "", ghOwner: "", ghRepo: "", ghBranch: "main", ghToken: "",
+    publicUrl: "", senderName: "", iadontoWhatsapp: "", template: DEFAULT_TEMPLATE
+  }, d.settings || {});
+  return d;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { toast("Não consegui salvar neste aparelho (memória cheia?)"); }
+}
+
+var ui = { tab: "buscar", results: null, selected: {}, query: "", filters: { noSite: false, mobile: false, hideSaved: true }, wide: true,
+  skipped: {}, drafts: {}, leadFilter: "todos", leadSearch: "", busy: false, live: {} };
+
+/* ================= utilidades ================= */
+
+var ICONS = {
+  whatsapp: '<path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.5l-4.4 1.2 1.2-4.3a8.5 8.5 0 1 1 15.8-4.4Z"/><path d="M9 8.5c-.6.6-.4 1.8.7 3.2.9 1.2 2.5 2.5 3.8 2.9 1 .3 1.8-.1 2-.8l-1.8-1.2-.8.8c-1.2-.6-2.1-1.6-2.7-2.8l.7-.7-1-1.8Z"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
+  upload: '<path d="M12 16V4m-5 5 5-5 5 5M5 20h14"/>'
+};
+function icon(n) { return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + "</svg>"; }
+function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function $(s, r) { return (r || document).querySelector(s); }
+var toastTimer;
+function toast(msg) {
+  var t = $("#toast");
+  t.innerHTML = '<div class="toast" role="status">' + esc(msg) + "</div>";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.innerHTML = ""; }, 3800);
+}
+function rate(n) { return n == null ? "–" : Number(n).toFixed(1).replace(".", ","); }
+function timeAgo(iso) {
+  if (!iso) return "";
+  var s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 3600) return "há " + Math.max(1, Math.floor(s / 60)) + " min";
+  if (s < 86400) return "há " + Math.floor(s / 3600) + " h";
+  return "há " + Math.floor(s / 86400) + " d";
+}
+function slugify(s) {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "") || "clinica";
+}
+function rand(n) { var c = "abcdefghijkmnpqrstuvwxyz23456789", o = ""; for (var i = 0; i < n; i++) o += c[Math.floor(Math.random() * c.length)]; return o; }
+function shortName(name) {
+  var first = name.split(/\s[|–—-]\s|\|/)[0].trim();
+  return first.length >= 3 ? first : name.trim();
+}
+function toWhatsapp(raw) {
+  if (!raw) return { number: null, isMobile: false };
+  var d = String(raw).replace(/\D/g, "").replace(/^0+/, "");
+  if (d.indexOf("55") === 0 && d.length >= 12) d = d.slice(2);
+  if (d.length !== 10 && d.length !== 11) return { number: null, isMobile: false };
+  var local = d.slice(2);
+  return { number: "55" + d, isMobile: local.length === 9 && local[0] === "9" };
+}
+function formatPhone(n) {
+  if (!n) return "";
+  var d = n.indexOf("55") === 0 ? n.slice(2) : n;
+  if (d.length === 11) return "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7);
+  if (d.length === 10) return "(" + d.slice(0, 2) + ") " + d.slice(2, 6) + "-" + d.slice(6);
+  return n;
+}
+function waLink(number, text) { return "https://wa.me/" + number + (text ? "?text=" + encodeURIComponent(text) : ""); }
+function base() { var u = db.settings.publicUrl || guessBase(); return u && !/\/$/.test(u) ? u + "/" : u; }
+function siteLink(l) { return base() + "site/?c=" + l.slug; }
+function previewLink(l) { return "../site/?local=" + encodeURIComponent(l.slug); }
+function fillTemplate(l) {
+  var s = db.settings;
+  return s.template
+    .split("{clinica}").join(l.displayName)
+    .split("{link}").join(siteLink(l))
+    .split("{cidade}").join(l.city || "")
+    .split("{bairro}").join(l.neighborhood || l.city || "")
+    .split("{nota}").join(l.rating ? rate(l.rating) : "")
+    .split("{remetente}").join(s.senderName || "eu");
+}
+function getLead(id) { return db.leads.filter(function (l) { return l.id === id; })[0]; }
+function ghReady() { var s = db.settings; return Boolean(s.ghOwner && s.ghRepo && s.ghToken); }
+
+/* ================= Google (Maps JavaScript API, Places) ================= */
+
+var mapsPromise;
+function loadMaps() {
+  var key = db.settings.googleKey;
+  if (!key) return Promise.reject(new Error("Coloque sua chave do Google em Config."));
+  if (window.google && google.maps && google.maps.importLibrary) return Promise.resolve();
+  if (mapsPromise) return mapsPromise;
+  mapsPromise = new Promise(function (resolve, reject) {
+    window.__mapsReady = resolve;
+    window.gm_authFailure = function () { mapsPromise = null; reject(new Error("O Google recusou a chave. Confira as restrições dela (veja o README).")); };
+    var s = document.createElement("script");
+    s.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(key) + "&v=weekly&loading=async&callback=__mapsReady";
+    s.async = true;
+    s.onerror = function () { mapsPromise = null; reject(new Error("Não consegui carregar o Google Maps.")); };
+    document.head.appendChild(s);
+  });
+  return mapsPromise;
+}
+
+var FIELDS = ["id", "displayName", "formattedAddress", "addressComponents", "nationalPhoneNumber", "internationalPhoneNumber",
+  "websiteURI", "rating", "userRatingCount", "regularOpeningHours", "googleMapsURI", "businessStatus", "reviews"];
+
+function comp(p, type, short) {
+  var c = (p.addressComponents || []).filter(function (a) { return a.types.indexOf(type) >= 0; })[0];
+  return c ? (short ? c.shortText : c.longText) : null;
+}
+
+function mapPlace(p) {
+  var wa = toWhatsapp(p.internationalPhoneNumber || p.nationalPhoneNumber);
+  return {
+    placeId: p.id,
+    name: p.displayName || "Clínica",
+    address: p.formattedAddress || "",
+    neighborhood: comp(p, "sublocality_level_1") || comp(p, "sublocality"),
+    city: comp(p, "administrative_area_level_2") || comp(p, "locality"),
+    state: comp(p, "administrative_area_level_1", true),
+    phone: p.nationalPhoneNumber || p.internationalPhoneNumber || null,
+    whatsapp: wa.number,
+    isMobile: wa.isMobile,
+    website: p.websiteURI || null,
+    rating: p.rating == null ? null : p.rating,
+    ratingCount: p.userRatingCount || 0,
+    hours: (p.regularOpeningHours && p.regularOpeningHours.weekdayDescriptions) || [],
+    reviews: (p.reviews || []).map(function (r) {
+      return { author: (r.authorAttribution && r.authorAttribution.displayName) || "Paciente", rating: r.rating || 0, text: String(r.originalText || r.text || "").trim() };
+    }).filter(function (r) { return r.text; }),
+    mapsUrl: p.googleMapsURI || null,
+    businessStatus: p.businessStatus || null
+  };
+}
+
+function searchGoogle(where, term, wide) {
+  return loadMaps().then(function () { return google.maps.importLibrary("places"); }).then(function (lib) {
+    var queries = [term + " em " + where];
+    if (wide) queries.push("clínica odontológica em " + where, "consultório odontológico em " + where);
+    return Promise.all(queries.map(function (q) {
+      return lib.Place.searchByText({ textQuery: q, fields: FIELDS, language: "pt-BR", region: "br", maxResultCount: 20 })
+        .then(function (r) { return r.places || []; });
+    }));
+  }).then(function (lists) {
+    var seen = {}, out = [];
+    lists.forEach(function (list) {
+      list.forEach(function (p) {
+        if (seen[p.id]) return;
+        seen[p.id] = true;
+        var m = mapPlace(p);
+        if (String(m.businessStatus).indexOf("CLOSED_PERMANENTLY") < 0) out.push(m);
+      });
+    });
+    return out;
+  });
+}
+
+/* ================= leads ================= */
+
+function addLeads(places, query) {
+  var slugs = {};
+  db.leads.forEach(function (l) { slugs[l.slug] = true; });
+  var touched = [];
+  places.forEach(function (p) {
+    var existing = db.leads.filter(function (l) { return l.placeId === p.placeId; })[0];
+    if (existing) {
+      Object.assign(existing, p, { whatsapp: existing.whatsapp || p.whatsapp });
+      touched.push(existing);
+      return;
+    }
+    var display = shortName(p.name), slug;
+    do { slug = slugify(display) + "-" + rand(4); } while (slugs[slug]);
+    slugs[slug] = true;
+    var lead = Object.assign({}, p, {
+      id: p.placeId || "manual-" + rand(10), slug: slug, displayName: display, status: "novo", notes: "",
+      query: query || "", sentAt: null, publishedJson: null, publishedAt: null, createdAt: new Date().toISOString()
+    });
+    db.leads.unshift(lead);
+    touched.push(lead);
+  });
+  save();
+  return touched;
+}
+
+/* ================= publicar no GitHub ================= */
+
+function clinicJson(l) {
+  return JSON.stringify({
+    nome: l.displayName, bairro: l.neighborhood, cidade: l.city, uf: l.state, endereco: l.address,
+    telefone: l.phone, whatsapp: l.whatsapp, nota: l.rating, totalAvaliacoes: l.ratingCount,
+    horarios: l.hours || [],
+    avaliacoes: (l.reviews || []).filter(function (r) { return r.rating >= 4; }).slice(0, 3)
+      .map(function (r) { return { autor: r.author, nota: r.rating, texto: r.text }; }),
+    whatsappIadonto: (db.settings.iadontoWhatsapp || "").replace(/\D/g, "") || null
+  }, null, 2) + "\n";
+}
+function pubState(l) {
+  if (!l.publishedJson) return "nao";
+  return l.publishedJson === clinicJson(l) ? "ok" : "velho";
+}
+
+function gh(path, opts) {
+  var s = db.settings;
+  opts = opts || {};
+  return fetch("https://api.github.com/repos/" + encodeURIComponent(s.ghOwner) + "/" + encodeURIComponent(s.ghRepo) + path, {
+    method: opts.method || "GET",
+    headers: { Authorization: "Bearer " + s.ghToken, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (j) {
+      if (!r.ok) throw new Error("GitHub " + r.status + ": " + (j.message || "erro"));
+      return j;
+    });
+  });
+}
+
+/** Um commit só com todos os arquivos (content=null apaga o arquivo). */
+function ghCommit(files, message) {
+  var branch = encodeURIComponent(db.settings.ghBranch || "main"), headSha;
+  return gh("/git/ref/heads/" + branch)
+    .then(function (ref) { headSha = ref.object.sha; return gh("/git/commits/" + headSha); })
+    .then(function (commit) {
+      return gh("/git/trees", { method: "POST", body: { base_tree: commit.tree.sha, tree: files.map(function (f) {
+        return f.content === null ? { path: f.path, mode: "100644", type: "blob", sha: null } : { path: f.path, mode: "100644", type: "blob", content: f.content };
+      }) } });
+    })
+    .then(function (tree) { return gh("/git/commits", { method: "POST", body: { message: message, tree: tree.sha, parents: [headSha] } }); })
+    .then(function (c) { return gh("/git/refs/heads/" + branch, { method: "PATCH", body: { sha: c.sha } }); });
+}
+
+function publish(leads) {
+  if (!ghReady()) { toast("Configure o GitHub em Config para publicar."); return Promise.resolve(false); }
+  leads = leads.filter(function (l) { return pubState(l) !== "ok"; });
+  if (!leads.length) return Promise.resolve(true);
+  ui.busy = true; render();
+  var files = leads.map(function (l) { return { path: "clinicas/" + l.slug + ".json", content: clinicJson(l) }; });
+  var msg = leads.length === 1 ? "prévia: " + leads[0].displayName : "prévias: " + leads.length + " clínicas";
+  return ghCommit(files, msg).then(function () {
+    var now = new Date().toISOString();
+    leads.forEach(function (l) { l.publishedJson = clinicJson(l); l.publishedAt = now; watchLive(l); });
+    save();
+    toast(leads.length === 1 ? "Publicado. Fica no ar em ~1 minuto." : leads.length + " prévias publicadas. Ficam no ar em ~1 minuto.");
+    return true;
+  }).catch(function (e) { toast(e.message); return false; })
+    .then(function (ok) { ui.busy = false; render(); return ok; });
+}
+
+function unpublish(l) {
+  return ghCommit([{ path: "clinicas/" + l.slug + ".json", content: null }], "remove prévia: " + l.displayName);
+}
+
+/** Confere se o GitHub Pages já está servindo o JSON. */
+function watchLive(l, tries) {
+  tries = tries || 0;
+  var url = base() + "clinicas/" + l.slug + ".json?t=" + Date.now();
+  if (!base()) return;
+  ui.live[l.id] = "wait";
+  fetch(url, { cache: "no-store" }).then(function (r) {
+    if (r.ok) { ui.live[l.id] = "ok"; render(); }
+    else if (tries < 36) setTimeout(function () { watchLive(l, tries + 1); }, 5000);
+    else { ui.live[l.id] = "slow"; render(); }
+  }).catch(function () { if (tries < 36) setTimeout(function () { watchLive(l, tries + 1); }, 5000); });
+}
+
+/* ================= telas ================= */
+
+function queue() {
+  return db.leads.filter(function (l) { return l.status === "novo" && l.whatsapp && !ui.skipped[l.id]; })
+    .sort(function (a, b) {
+      return (!!a.website - !!b.website) || (b.isMobile - a.isMobile) || ((b.ratingCount || 0) - (a.ratingCount || 0));
+    });
+}
+
+function renderTabs() {
+  var q = db.leads.filter(function (l) { return l.status === "novo" && l.whatsapp; }).length;
+  var tabs = [["buscar", "Buscar"], ["fila", "Enviar 1 a 1" + (q ? " (" + q + ")" : "")], ["leads", "Leads (" + db.leads.length + ")"], ["config", "Config"]];
+  $("#tabs").innerHTML = tabs.map(function (t) {
+    return '<button data-tab="' + t[0] + '" class="' + (ui.tab === t[0] ? "is-active" : "") + '">' + esc(t[1]) + "</button>";
+  }).join("");
+}
+
+function setupWarnings() {
+  var s = db.settings, w = [];
+  if (!s.googleKey) w.push("Sem chave do Google: dá para cadastrar clínicas à mão (abaixo), mas não buscar.");
+  if (!ghReady()) w.push("GitHub não configurado: as prévias não são publicadas.");
+  if (!base()) w.push("Defina a “URL pública” em Config (ex.: https://seuusuario.github.io/prospec/).");
+  return w.length ? '<div class="warn">' + w.map(esc).join("<br>") + ' <a href="#" data-tab="config">Abrir Config</a></div>' : "";
+}
+
+function renderSearch() {
+  var f = ui.filters, rows = ui.results;
+  var html = setupWarnings() +
+    '<section class="card"><form id="searchForm" class="grid2">' +
+    '<label class="field">O que<input name="term" value="' + esc(ui.term || "dentista") + '"></label>' +
+    '<label class="field">Onde (bairro, cidade)<input name="where" value="' + esc(ui.where || "") + '" placeholder="Ex.: Moema, São Paulo SP" required></label>' +
+    '<div class="row" style="align-self:end"><label class="chk"><input type="checkbox" name="wide"' + (ui.wide ? " checked" : "") + '>Ampliar (3 buscas)</label>' +
+    '<button class="btn btn--primary"' + (ui.busy ? " disabled" : "") + ">" + icon("search") + (ui.busy ? "Buscando…" : "Buscar") + "</button></div></form>" +
+    '<p class="muted small" style="margin:.6rem 0 0">Cada busca traz até 20 clínicas; “ampliar” faz 3 buscas parecidas e junta tudo. Busque bairro por bairro.</p></section>';
+
+  if (rows) {
+    var visible = rows.filter(function (r) {
+      var saved = getLead(r.placeId);
+      return (!f.noSite || !r.website) && (!f.mobile || r.isMobile) && (!f.hideSaved || !saved);
+    });
+    var chosen = visible.filter(function (r) { return ui.selected[r.placeId]; });
+    html += '<section class="card"><div class="toolbar" style="margin-top:0">' +
+      '<label class="chk"><input type="checkbox" data-filter="noSite"' + (f.noSite ? " checked" : "") + '>Só sem site</label>' +
+      '<label class="chk"><input type="checkbox" data-filter="mobile"' + (f.mobile ? " checked" : "") + '>Só celular</label>' +
+      '<label class="chk"><input type="checkbox" data-filter="hideSaved"' + (f.hideSaved ? " checked" : "") + '>Esconder já salvas</label>' +
+      '<span class="muted small">' + visible.length + " de " + rows.length + "</span><span class=spacer></span>" +
+      '<button class="btn btn--ghost" data-action="selAll">Marcar todas</button><button class="btn btn--ghost" data-action="selNone">Limpar</button>' +
+      '<button class="btn btn--primary" data-action="saveSel"' + (chosen.length && !ui.busy ? "" : " disabled") + ">Salvar " + chosen.length + (ghReady() ? " e publicar" : "") + "</button></div>" +
+      '<ul class="list">' + (visible.map(function (r) {
+        var saved = getLead(r.placeId);
+        return '<li class="item' + (ui.selected[r.placeId] ? " is-selected" : "") + '"><input type="checkbox" data-pick="' + esc(r.placeId) + '"' + (ui.selected[r.placeId] ? " checked" : "") + ">" +
+          '<div class="item__body"><strong>' + esc(r.name) + '</strong><span class="muted small">' + esc(r.address) + '</span><div class="badges">' +
+          (r.rating != null ? '<span class="badge">★ ' + rate(r.rating) + " (" + r.ratingCount + ")</span>" : '<span class="badge">sem nota</span>') +
+          (r.website ? '<a class="badge" href="' + esc(r.website) + '" target="_blank" rel="noreferrer">tem site ↗</a>' : '<span class="badge badge--hot">sem site</span>') +
+          (r.whatsapp ? '<span class="badge ' + (r.isMobile ? "badge--ok" : "") + '">' + (r.isMobile ? "celular " : "fixo ") + formatPhone(r.whatsapp) + "</span>" : '<span class="badge badge--bad">sem telefone</span>') +
+          (saved ? '<span class="badge badge--dark">já salva · ' + STATUS[saved.status] + "</span>" : "") +
+          "</div></div></li>";
+      }).join("") || '<li class="muted">Nada com esses filtros.</li>') + "</ul></section>";
+  }
+
+  html += '<section class="card"><details><summary>Cadastrar clínica à mão</summary><form id="manualForm" class="grid2" style="margin-top:.8rem">' +
+    '<label class="field">Nome da clínica*<input name="name" required></label>' +
+    '<label class="field">WhatsApp / telefone*<input name="phone" inputmode="tel" required placeholder="(11) 99999-0000"></label>' +
+    '<label class="field">Endereço<input name="address"></label>' +
+    '<label class="field">Bairro<input name="neighborhood"></label>' +
+    '<label class="field">Cidade<input name="city"></label>' +
+    '<label class="field">UF<input name="state" maxlength="2"></label>' +
+    '<label class="field">Nota no Google<input name="rating" inputmode="decimal" placeholder="4,8"></label>' +
+    '<label class="field">Nº de avaliações<input name="ratingCount" inputmode="numeric"></label>' +
+    '<label class="field" style="grid-column:1/-1">Horários (um por linha)<textarea name="hours" rows="3" placeholder="segunda a sexta: 08:00–18:00"></textarea></label>' +
+    '<div><button class="btn btn--primary">Adicionar</button></div></form></details></section>';
+  return html;
+}
+
+function renderQueue() {
+  var list = queue(), l = list[0];
+  if (!l) {
+    return '<section class="card empty"><h2>Fila vazia</h2><p class="muted">' + (Object.keys(ui.skipped).length ? "Você pulou as restantes." : "Nenhuma clínica nova com telefone.") + '</p><div class="row">' +
+      (Object.keys(ui.skipped).length ? '<button class="btn btn--ghost" data-action="unskip">Ver as puladas</button>' : "") +
+      '<button class="btn btn--primary" data-tab="buscar">Buscar clínicas</button></div></section>';
+  }
+  if (ui.drafts[l.id] == null) ui.drafts[l.id] = fillTemplate(l);
+  var ps = pubState(l), live = ui.live[l.id];
+  var pub = ps === "ok"
+    ? (live === "wait" ? '<div class="pub pub--wait">Publicado · entrando no ar (≈1 min)…</div>' : '<div class="pub pub--ok">✓ Prévia publicada</div>')
+    : '<div class="pub">' + (ps === "velho" ? "Você mudou dados depois de publicar." : "Prévia ainda não publicada.") +
+      ' <button class="btn btn--primary" data-action="publishOne" data-id="' + esc(l.id) + '"' + (ui.busy || !ghReady() ? " disabled" : "") + ">" + icon("upload") + (ui.busy ? "Publicando…" : "Publicar") + "</button></div>";
+  var canSend = ps === "ok" || !ghReady();
+  return '<section class="queue"><div class="card">' +
+    '<div class="muted small">' + list.length + " na fila · sem site e celular primeiro</div>" +
+    '<label class="field">Nome que aparece no site<input data-lead="displayName" data-id="' + esc(l.id) + '" value="' + esc(l.displayName) + '"></label>' +
+    (l.displayName !== l.name ? '<p class="muted small">No Google: ' + esc(l.name) + "</p>" : "") +
+    '<p class="small">' + esc(l.address) + "</p>" +
+    '<div class="badges">' + (l.rating != null ? '<span class="badge">★ ' + rate(l.rating) + " (" + l.ratingCount + ")</span>" : "") +
+      (l.website ? '<a class="badge" href="' + esc(l.website) + '" target="_blank" rel="noreferrer">já tem site ↗</a>' : '<span class="badge badge--hot">sem site</span>') +
+      '<span class="badge ' + (l.isMobile ? "badge--ok" : "") + '">' + (l.isMobile ? "celular" : "fixo (pode não ter WhatsApp)") + "</span>" +
+      (l.mapsUrl ? '<a class="badge" href="' + esc(l.mapsUrl) + '" target="_blank" rel="noreferrer">Google Maps ↗</a>' : "") + "</div>" +
+    '<label class="field">WhatsApp<input data-lead="whatsapp" data-id="' + esc(l.id) + '" value="' + esc(l.whatsapp) + '" inputmode="tel"></label>' +
+    pub +
+    '<label class="field">Mensagem<textarea id="draft" data-id="' + esc(l.id) + '" rows="8">' + esc(ui.drafts[l.id]) + "</textarea></label>" +
+    '<div class="row"><a class="btn btn--ghost" href="' + esc(previewLink(l)) + '" target="_blank">Ver prévia</a>' +
+      '<button class="btn btn--ghost" data-action="copy" data-id="' + esc(l.id) + '">Copiar link</button>' +
+      '<button class="btn btn--ghost" data-action="resetDraft" data-id="' + esc(l.id) + '">Restaurar texto</button></div>' +
+    '<a id="sendBtn" class="btn btn--whats' + (canSend ? "" : " is-disabled") + '" target="_blank" rel="noopener" data-action="send" data-id="' + esc(l.id) + '" href="' + esc(waLink(l.whatsapp, ui.drafts[l.id])) + '">' + icon("whatsapp") + "Abrir WhatsApp e marcar enviado</a>" +
+    '<div class="row"><button class="btn btn--ghost" data-action="skip" data-id="' + esc(l.id) + '">Pular</button><button class="btn btn--ghost btn--danger" data-action="discard" data-id="' + esc(l.id) + '">Descartar</button></div>' +
+    '<p class="muted small">Envie com calma, algumas por hora, para o WhatsApp não bloquear o número.</p>' +
+    '</div><div class="phone"><iframe src="' + esc(previewLink(l)) + '" title="Prévia"></iframe></div></section>';
+}
+
+function renderLeads() {
+  var counts = {};
+  db.leads.forEach(function (l) { counts[l.status] = (counts[l.status] || 0) + 1; });
+  var term = ui.leadSearch.trim().toLowerCase();
+  var list = db.leads.filter(function (l) {
+    return (ui.leadFilter === "todos" || l.status === ui.leadFilter) &&
+      (!term || (l.displayName + " " + l.name + " " + l.address).toLowerCase().indexOf(term) >= 0);
+  });
+  var unpublished = db.leads.filter(function (l) { return l.status !== "descartado" && pubState(l) !== "ok"; });
+  return '<section class="card"><div class="toolbar" style="margin-top:0"><div class="chips">' +
+    '<button data-lfilter="todos" class="' + (ui.leadFilter === "todos" ? "is-active" : "") + '">Todos ' + db.leads.length + "</button>" +
+    Object.keys(STATUS).map(function (s) { return '<button data-lfilter="' + s + '" class="' + (ui.leadFilter === s ? "is-active" : "") + '">' + STATUS[s] + " " + (counts[s] || 0) + "</button>"; }).join("") +
+    '</div><span class="spacer"></span><input class="input" id="leadSearch" placeholder="Filtrar…" style="max-width:16rem" value="' + esc(ui.leadSearch) + '"></div>' +
+    (unpublished.length && ghReady() ? '<div class="row" style="margin-bottom:.8rem"><button class="btn btn--primary" data-action="publishAll"' + (ui.busy ? " disabled" : "") + ">" + icon("upload") + "Publicar " + unpublished.length + " pendente(s)</button></div>" : "") +
+    '<div class="list">' + (list.map(function (l) {
+      var ps = pubState(l);
+      return '<div class="lead"><div class="lead__head"><div><strong>' + esc(l.displayName) + '</strong><div class="muted small">' + esc([l.neighborhood, l.city].filter(Boolean).join(", ")) +
+        (l.whatsapp ? " · " + formatPhone(l.whatsapp) : "") + (l.rating != null ? " · ★ " + rate(l.rating) : "") + "</div></div>" +
+        '<select class="status status--' + l.status + '" data-status="' + esc(l.id) + '">' + Object.keys(STATUS).map(function (s) { return "<option value=" + s + (s === l.status ? " selected" : "") + ">" + STATUS[s] + "</option>"; }).join("") + "</select></div>" +
+        '<div class="badges">' + (l.website ? '<span class="badge">tem site</span>' : '<span class="badge badge--hot">sem site</span>') +
+          (ps === "ok" ? '<span class="badge badge--ok">publicada</span>' : ps === "velho" ? '<span class="badge badge--hot">republicar</span>' : '<span class="badge">não publicada</span>') +
+          (l.sentAt ? '<span class="badge">enviado ' + timeAgo(l.sentAt) + "</span>" : "") + "</div>" +
+        '<input class="notes" data-notes="' + esc(l.id) + '" placeholder="Anotações…" value="' + esc(l.notes) + '">' +
+        '<div class="lead__actions"><a class="btn btn--ghost" href="' + esc(previewLink(l)) + '" target="_blank">Prévia</a>' +
+          '<button class="btn btn--ghost" data-action="copy" data-id="' + esc(l.id) + '">Copiar link</button>' +
+          (l.whatsapp ? '<a class="btn btn--ghost" target="_blank" rel="noopener" href="' + esc(waLink(l.whatsapp, fillTemplate(l))) + '">WhatsApp</a>' : "") +
+          (ps !== "ok" && ghReady() ? '<button class="btn btn--ghost" data-action="publishOne" data-id="' + esc(l.id) + '">Publicar</button>' : "") +
+          '<button class="btn btn--ghost btn--danger" data-action="delete" data-id="' + esc(l.id) + '">Excluir</button></div></div>';
+    }).join("") || '<p class="muted">Nada por aqui.</p>') + "</div></section>";
+}
+
+function renderConfig() {
+  var s = db.settings;
+  function f(name, label, extra) { return '<label class="field">' + label + '<input data-setting="' + name + '" value="' + esc(s[name]) + '" ' + (extra || "") + "></label>"; }
+  var sample = db.leads[0];
+  return '<section class="card"><h2>Mensagem</h2><div class="grid2">' + f("senderName", "Seu nome ({remetente})") + f("iadontoWhatsapp", "Seu WhatsApp da IAdonto (botão “Quero este site”)", 'inputmode="tel" placeholder="5511999999999"') + "</div>" +
+    '<label class="field" style="margin-top:.75rem">Modelo da mensagem<textarea data-setting="template" rows="8">' + esc(s.template) + "</textarea></label>" +
+    '<p class="muted small">Variáveis: {clinica} {link} {cidade} {bairro} {nota} {remetente}</p>' +
+    '<button class="btn btn--ghost" data-action="resetTemplate">Voltar ao texto padrão</button>' +
+    (sample ? '<p class="muted small">Como fica para ' + esc(sample.displayName) + ':</p><div class="bubble">' + esc(fillTemplate(sample)) + "</div>" : "") + "</section>" +
+
+    '<section class="card"><h2>Google (busca)</h2>' + f("googleKey", "Chave da API do Google", 'type="password" autocomplete="off"') +
+    '<p class="muted small">Precisa das APIs “Maps JavaScript API” e “Places API (New)”. Restrinja a chave ao seu endereço do GitHub Pages (README).</p></section>' +
+
+    '<section class="card"><h2>GitHub Pages (publicação)</h2><div class="grid2">' + f("ghOwner", "Usuário do GitHub") + f("ghRepo", "Repositório") + f("ghBranch", "Branch") +
+    f("ghToken", "Token (fine-grained, só este repositório, Contents: read and write)", 'type="password" autocomplete="off"') + "</div>" +
+    '<div style="margin-top:.75rem">' + f("publicUrl", "URL pública do site", 'placeholder="' + esc(guessBase() || "https://seuusuario.github.io/prospec/") + '"') + "</div>" +
+    '<p class="muted small">Vazio = usa o endereço onde este painel está aberto' + (guessBase() ? " (" + esc(guessBase()) + ")" : "") + '.</p>' +
+    '<button class="btn btn--ghost" data-action="testGh">Testar conexão</button></section>' +
+
+    '<section class="card"><h2>Backup</h2><p class="muted small">Os leads ficam só neste aparelho. Para passar do PC para o celular (ou guardar), exporte e importe o arquivo.</p>' +
+    '<div class="row"><button class="btn btn--ghost" data-action="export">Exportar backup</button><label class="btn btn--ghost">Importar backup<input type="file" id="importFile" accept="application/json" hidden></label></div>' +
+    '<label class="chk" style="margin-top:.6rem"><input type="checkbox" id="importWithKeys">Incluir chaves/token no backup</label></section>';
+}
+
+function render() {
+  renderTabs();
+  var focus = document.activeElement && document.activeElement.id;
+  var m = $("#main");
+  if (ui.tab === "buscar") m.innerHTML = renderSearch();
+  else if (ui.tab === "fila") m.innerHTML = renderQueue();
+  else if (ui.tab === "leads") m.innerHTML = renderLeads();
+  else m.innerHTML = renderConfig();
+  if (focus === "leadSearch") { var el = $("#leadSearch"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+
+/* ================= eventos ================= */
+
+document.addEventListener("click", function (e) {
+  var t = e.target.closest("[data-tab]");
+  if (t) { e.preventDefault(); ui.tab = t.getAttribute("data-tab"); render(); window.scrollTo(0, 0); return; }
+  var lf = e.target.closest("[data-lfilter]");
+  if (lf) { ui.leadFilter = lf.getAttribute("data-lfilter"); render(); return; }
+  var a = e.target.closest("[data-action]");
+  if (!a) return;
+  var id = a.getAttribute("data-id"), l = id && getLead(id);
+  switch (a.getAttribute("data-action")) {
+    case "selAll":
+      (ui.results || []).forEach(function (r) { if (!getLead(r.placeId)) ui.selected[r.placeId] = true; }); render(); break;
+    case "selNone": ui.selected = {}; render(); break;
+    case "saveSel": {
+      var chosen = (ui.results || []).filter(function (r) { return ui.selected[r.placeId]; });
+      var leads = addLeads(chosen, ui.query);
+      ui.selected = {};
+      toast(leads.length + " salva(s).");
+      if (ghReady()) publish(leads); else render();
+      break;
+    }
+    case "publishOne": if (l) publish([l]); break;
+    case "publishAll": publish(db.leads.filter(function (x) { return x.status !== "descartado"; })); break;
+    case "copy":
+      if (l) (navigator.clipboard ? navigator.clipboard.writeText(siteLink(l)) : Promise.reject()).then(function () { toast("Link copiado"); }, function () { prompt("Copie o link:", siteLink(l)); });
+      break;
+    case "resetDraft": if (l) { ui.drafts[l.id] = fillTemplate(l); render(); } break;
+    case "send":
+      if (l) { l.status = "enviado"; l.sentAt = new Date().toISOString(); save(); delete ui.drafts[l.id]; setTimeout(function () { toast("Enviado: " + l.displayName); render(); }, 300); }
+      break;
+    case "skip": if (l) { ui.skipped[l.id] = true; render(); } break;
+    case "unskip": ui.skipped = {}; render(); break;
+    case "discard": if (l) { l.status = "descartado"; save(); toast("Descartada"); render(); } break;
+    case "delete":
+      if (l && confirm("Excluir " + l.displayName + "?" + (l.publishedJson ? " O link da prévia também sai do ar." : ""))) {
+        var p = l.publishedJson && ghReady() ? unpublish(l) : Promise.resolve();
+        p.catch(function (err) { toast("Excluí aqui, mas não no GitHub: " + err.message); }).then(function () {
+          db.leads = db.leads.filter(function (x) { return x.id !== l.id; }); save(); render();
+        });
+      }
+      break;
+    case "resetTemplate": db.settings.template = DEFAULT_TEMPLATE; save(); render(); break;
+    case "testGh":
+      if (!ghReady()) { toast("Preencha usuário, repositório e token."); break; }
+      gh("").then(function (r) { toast(r.permissions && r.permissions.push ? "GitHub ok: " + r.full_name : "Conectou, mas o token não pode gravar."); }, function (err) { toast(err.message); });
+      break;
+    case "export": {
+      var withKeys = $("#importWithKeys") && $("#importWithKeys").checked;
+      var data = JSON.parse(JSON.stringify(db));
+      if (!withKeys) { data.settings.googleKey = ""; data.settings.ghToken = ""; }
+      var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      var link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "iadonto-prospec-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      link.click();
+      setTimeout(function () { URL.revokeObjectURL(link.href); }, 2000);
+      break;
+    }
+  }
+});
+
+document.addEventListener("change", function (e) {
+  var el = e.target;
+  if (el.hasAttribute("data-pick")) { var id = el.getAttribute("data-pick"); if (el.checked) ui.selected[id] = true; else delete ui.selected[id]; render(); }
+  else if (el.hasAttribute("data-filter")) { ui.filters[el.getAttribute("data-filter")] = el.checked; render(); }
+  else if (el.hasAttribute("data-status")) { var l = getLead(el.getAttribute("data-status")); l.status = el.value; save(); render(); }
+  else if (el.hasAttribute("data-notes")) { getLead(el.getAttribute("data-notes")).notes = el.value; save(); }
+  else if (el.hasAttribute("data-lead")) {
+    var lead = getLead(el.getAttribute("data-id")), field = el.getAttribute("data-lead"), v = el.value.trim();
+    if (field === "whatsapp") { var d = v.replace(/\D/g, ""); lead.whatsapp = d ? (d.indexOf("55") === 0 ? d : "55" + d) : null; }
+    else if (v) lead[field] = v;
+    delete ui.drafts[lead.id];
+    save(); render();
+  }
+  else if (el.hasAttribute("data-setting")) { db.settings[el.getAttribute("data-setting")] = el.value.trim() === "" && el.tagName !== "TEXTAREA" ? "" : el.value; save(); if (el.getAttribute("data-setting") === "googleKey") mapsPromise = null; }
+  else if (el.name === "wide") ui.wide = el.checked;
+  else if (el.id === "importFile" && el.files[0]) {
+    el.files[0].text().then(function (txt) {
+      var data = JSON.parse(txt);
+      if (!Array.isArray(data.leads)) throw new Error("Arquivo inválido");
+      var byId = {};
+      db.leads.forEach(function (l) { byId[l.id] = l; });
+      data.leads.forEach(function (l) { byId[l.id] = Object.assign(byId[l.id] || {}, l); });
+      db.leads = Object.keys(byId).map(function (k) { return byId[k]; }).sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
+      Object.keys(data.settings || {}).forEach(function (k) { if (data.settings[k]) db.settings[k] = data.settings[k]; });
+      save(); toast("Backup importado: " + data.leads.length + " leads"); render();
+    }).catch(function (err) { toast("Não consegui importar: " + err.message); });
+  }
+});
+
+document.addEventListener("input", function (e) {
+  var el = e.target;
+  if (el.id === "draft") {
+    ui.drafts[el.getAttribute("data-id")] = el.value;
+    var l = getLead(el.getAttribute("data-id")), btn = $("#sendBtn");
+    if (btn && l) btn.href = waLink(l.whatsapp, el.value);
+  } else if (el.id === "leadSearch") { ui.leadSearch = el.value; render(); }
+});
+
+document.addEventListener("submit", function (e) {
+  e.preventDefault();
+  var form = e.target, fd = new FormData(form);
+  if (form.id === "searchForm") {
+    ui.term = String(fd.get("term") || "dentista").trim();
+    ui.where = String(fd.get("where") || "").trim();
+    ui.wide = Boolean(fd.get("wide"));
+    ui.query = ui.term + " em " + ui.where;
+    ui.busy = true; render();
+    searchGoogle(ui.where, ui.term, ui.wide).then(function (rows) {
+      ui.results = rows; ui.selected = {};
+      rows.forEach(function (r) { if (r.whatsapp && !getLead(r.placeId)) ui.selected[r.placeId] = true; });
+      if (!rows.length) toast("Nenhuma clínica encontrada.");
+    }).catch(function (err) { toast(err.message || String(err)); })
+      .then(function () { ui.busy = false; render(); });
+  } else if (form.id === "manualForm") {
+    var wa = toWhatsapp(fd.get("phone"));
+    if (!wa.number) { toast("Telefone inválido: use DDD + número."); return; }
+    var rating = parseFloat(String(fd.get("rating") || "").replace(",", "."));
+    var leads = addLeads([{
+      placeId: "manual-" + rand(10), name: String(fd.get("name")).trim(), address: String(fd.get("address") || "").trim(),
+      neighborhood: String(fd.get("neighborhood") || "").trim() || null, city: String(fd.get("city") || "").trim() || null,
+      state: String(fd.get("state") || "").trim().toUpperCase() || null, phone: String(fd.get("phone")).trim(),
+      whatsapp: wa.number, isMobile: wa.isMobile, website: null, rating: isNaN(rating) ? null : rating,
+      ratingCount: parseInt(fd.get("ratingCount"), 10) || 0,
+      hours: String(fd.get("hours") || "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean),
+      reviews: [], mapsUrl: null, businessStatus: null
+    }], "manual");
+    form.reset();
+    toast(leads[0].displayName + " adicionada.");
+    if (ghReady()) publish(leads); else render();
+  }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
