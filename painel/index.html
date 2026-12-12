@@ -151,7 +151,8 @@ function save() {
 }
 
 var ui = { tab: "buscar", results: null, selected: {}, query: "", filters: { noSite: false, mobile: false, hideSaved: true }, wide: true,
-  skipped: {}, drafts: {}, leadFilter: "todos", leadSearch: "", busy: false, live: {} };
+  skipped: {}, drafts: {}, leadFilter: "todos", leadSearch: "", busy: false, live: {},
+  osm: { city: "", uf: "", phone: true } };
 
 /* ================= utilidades ================= */
 
@@ -292,6 +293,129 @@ function searchGoogle(where, term, wide) {
   });
 }
 
+/* ================= OpenStreetMap (sem chave) ================= */
+
+var OSM_CACHE = "iadonto-osm-br-v1";
+var OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+var OSM_QUERY = '[out:json][timeout:180];area["ISO3166-1"="BR"][admin_level=2]->.br;' +
+  '(nwr["amenity"="dentist"](area.br);nwr["healthcare"="dentist"](area.br););out tags center;';
+var osmData = null;
+
+function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(); }
+
+var DAYS = { Mo: "seg", Tu: "ter", We: "qua", Th: "qui", Fr: "sex", Sa: "sáb", Su: "dom", PH: "feriados" };
+function osmHours(s) {
+  if (!s) return [];
+  return s.split(";").map(function (part) {
+    return part.trim()
+      .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, function (d) { return DAYS[d]; })
+      .replace(/\boff\b|\bclosed\b/gi, "fechado")
+      .replace(/-(?=\D)/g, " a ")
+      .replace(/(\d)-(\d)/g, "$1–$2");
+  }).filter(Boolean);
+}
+
+var DDD_UF = (function () {
+  var m = {}, map = {
+    SP: "11 12 13 14 15 16 17 18 19", RJ: "21 22 24", ES: "27 28", MG: "31 32 33 34 35 37 38", PR: "41 42 43 44 45 46",
+    SC: "47 48 49", RS: "51 53 54 55", DF: "61", GO: "62 64", TO: "63", MT: "65 66", MS: "67", AC: "68", RO: "69",
+    BA: "71 73 74 75 77", SE: "79", PE: "81 87", AL: "82", PB: "83", RN: "84", CE: "85 88", PI: "86 89",
+    PA: "91 93 94", AM: "92 97", RR: "95", AP: "96", MA: "98 99"
+  };
+  Object.keys(map).forEach(function (uf) { map[uf].split(" ").forEach(function (d) { m[d] = uf; }); });
+  return m;
+})();
+
+function osmPhone(t) {
+  var raw = [t["contact:whatsapp"], t.mobile, t["contact:mobile"], t.phone, t["contact:phone"]].filter(Boolean).join(";");
+  var best = null, first = null;
+  raw.split(/[;,/]/).forEach(function (p) {
+    var w = toWhatsapp(p);
+    if (!w.number) return;
+    if (!first) first = { w: w, raw: p.trim() };
+    if (w.isMobile && !best) best = { w: w, raw: p.trim() };
+  });
+  return best || first;
+}
+
+function mapOsm(e) {
+  var t = e.tags || {};
+  var ph = osmPhone(t);
+  var lat = e.lat != null ? e.lat : e.center && e.center.lat;
+  var lon = e.lon != null ? e.lon : e.center && e.center.lon;
+  var street = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(", ");
+  var city = t["addr:city"] || null, uf = t["addr:state"] || null;
+  if (uf && uf.length > 2) uf = null;
+  if (!uf && ph) uf = DDD_UF[ph.w.number.slice(2, 4)] || null;
+  return {
+    placeId: "osm-" + e.type + "-" + e.id,
+    name: t.name || t["name:pt"] || t.brand || "Consultório odontológico",
+    address: [street, t["addr:suburb"], [city, uf].filter(Boolean).join(" - ")].filter(Boolean).join(" - "),
+    neighborhood: t["addr:suburb"] || null,
+    city: city, state: uf,
+    phone: ph ? ph.raw : null, whatsapp: ph ? ph.w.number : null, isMobile: ph ? ph.w.isMobile : false,
+    website: t.website || t["contact:website"] || null,
+    rating: null, ratingCount: 0,
+    hours: osmHours(t.opening_hours), reviews: [],
+    mapsUrl: lat != null ? "https://www.google.com/maps/search/?api=1&query=" + lat + "," + lon : null,
+    businessStatus: null, lat: lat, lon: lon, named: Boolean(t.name)
+  };
+}
+
+function loadOsm() {
+  if (osmData) return Promise.resolve(osmData);
+  try {
+    var c = JSON.parse(localStorage.getItem(OSM_CACHE) || "null");
+    if (c && Date.now() - c.at < 86400000) { osmData = c.rows; return Promise.resolve(osmData); }
+  } catch (e) {}
+  function attempt(i) {
+    return fetch(OVERPASS[i], { method: "POST", body: new URLSearchParams({ data: OSM_QUERY }) })
+      .then(function (r) { if (!r.ok) throw new Error("OpenStreetMap respondeu " + r.status); return r.json(); })
+      .catch(function (err) { if (i + 1 < OVERPASS.length) return attempt(i + 1); throw err; });
+  }
+  return attempt(0).then(function (j) {
+    osmData = (j.elements || []).map(mapOsm).filter(function (r) { return r.named; });
+    try { localStorage.setItem(OSM_CACHE, JSON.stringify({ at: Date.now(), rows: osmData })); } catch (e) {}
+    return osmData;
+  });
+}
+
+function searchOsm(city, uf, onlyPhone) {
+  return loadOsm().then(function (rows) {
+    var c = norm(city);
+    return rows.filter(function (r) {
+      if (onlyPhone && !r.whatsapp) return false;
+      if (uf && r.state && r.state.toUpperCase() !== uf) return false;
+      if (uf && !r.state && !c) return false;
+      if (c && norm(r.city).indexOf(c) < 0 && norm(r.address).indexOf(c) < 0) return false;
+      return true;
+    }).sort(function (a, b) { return (!!a.website - !!b.website) || (b.isMobile - a.isMobile) || norm(a.city).localeCompare(norm(b.city)); });
+  });
+}
+
+/** Clínicas do OSM sem cidade: descobre pelo ponto no mapa (Nominatim, 1 por segundo). */
+function fillCities(places) {
+  var todo = places.filter(function (p) { return !p.city && p.lat != null; });
+  return todo.reduce(function (chain, p, i) {
+    return chain.then(function () {
+      return new Promise(function (r) { setTimeout(r, i ? 1100 : 0); }).then(function () {
+        return fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=pt-BR&lat=" + p.lat + "&lon=" + p.lon)
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            var a = j.address || {};
+            p.city = a.city || a.town || a.municipality || a.village || null;
+            p.neighborhood = p.neighborhood || a.suburb || a.neighbourhood || null;
+            var iso = a["ISO3166-2-lvl4"];
+            p.state = p.state || (iso ? iso.split("-")[1] : null);
+            if (!p.address || p.address.indexOf(p.city || "~") < 0) {
+              p.address = [p.address, p.neighborhood, [p.city, p.state].filter(Boolean).join(" - ")].filter(Boolean).join(" - ");
+            }
+          }).catch(function () {});
+      });
+    });
+  }, Promise.resolve()).then(function () { return places; });
+}
+
 /* ================= leads ================= */
 
 function addLeads(places, query) {
@@ -425,7 +549,8 @@ function setupWarnings() {
 
 function renderSearch() {
   var f = ui.filters, rows = ui.results, hasKey = Boolean(db.settings.googleKey);
-  var html = setupWarnings() +
+  var html = setupWarnings() + (hasKey ? "" : renderOsmForm());
+  if (hasKey) html +=
     '<section class="card"><form id="searchForm" class="grid2">' +
     '<label class="field">O que<input name="term" value="' + esc(ui.term || "dentista") + '"></label>' +
     '<label class="field">Onde (bairro, cidade)<input name="where" value="' + esc(ui.where || "") + '" placeholder="Ex.: Moema, São Paulo SP" required></label>' +
@@ -434,19 +559,17 @@ function renderSearch() {
     '<p class="muted small" style="margin:.6rem 0 0">Cada busca traz até 20 clínicas; “ampliar” faz 3 buscas parecidas e junta tudo. Busque bairro por bairro.</p></section>';
 
   if (rows) {
-    var visible = rows.filter(function (r) {
-      var saved = getLead(r.placeId);
-      return (!f.noSite || !r.website) && (!f.mobile || r.isMobile) && (!f.hideSaved || !saved);
-    });
+    var visible = visibleResults();
     var chosen = visible.filter(function (r) { return ui.selected[r.placeId]; });
     html += '<section class="card"><div class="toolbar" style="margin-top:0">' +
       '<label class="chk"><input type="checkbox" data-filter="noSite"' + (f.noSite ? " checked" : "") + '>Só sem site</label>' +
       '<label class="chk"><input type="checkbox" data-filter="mobile"' + (f.mobile ? " checked" : "") + '>Só celular</label>' +
       '<label class="chk"><input type="checkbox" data-filter="hideSaved"' + (f.hideSaved ? " checked" : "") + '>Esconder já salvas</label>' +
       '<span class="muted small">' + visible.length + " de " + rows.length + "</span><span class=spacer></span>" +
-      '<button class="btn btn--ghost" data-action="selAll">Marcar todas</button><button class="btn btn--ghost" data-action="selNone">Limpar</button>' +
+      '<button class="btn btn--ghost" data-action="selAll">Marcar ' + Math.min(30, visible.filter(function (r) { return !getLead(r.placeId); }).length) + '</button><button class="btn btn--ghost" data-action="selNone">Limpar</button>' +
       '<button class="btn btn--primary" data-action="saveSel"' + (chosen.length && !ui.busy ? "" : " disabled") + ">Salvar " + chosen.length + (ghReady() ? " e publicar" : "") + "</button></div>" +
-      '<ul class="list">' + (visible.map(function (r) {
+      (visible.length > 200 ? '<p class="muted small">Mostrando 200 de ' + visible.length + ". Filtre por cidade ou estado para ver as outras.</p>" : "") +
+      '<ul class="list">' + (visible.slice(0, 200).map(function (r) {
         var saved = getLead(r.placeId);
         return '<li class="item' + (ui.selected[r.placeId] ? " is-selected" : "") + '"><input type="checkbox" data-pick="' + esc(r.placeId) + '"' + (ui.selected[r.placeId] ? " checked" : "") + ">" +
           '<div class="item__body"><strong>' + esc(r.name) + '</strong><span class="muted small">' + esc(r.address) + '</span><div class="badges">' +
@@ -458,8 +581,8 @@ function renderSearch() {
       }).join("") || '<li class="muted">Nada com esses filtros.</li>') + "</ul></section>";
   }
 
-  var manual = '<section class="card"><details' + (hasKey ? "" : " open") + '><summary>' + (hasKey ? "Cadastrar clínica à mão" : "Cadastrar clínica") + "</summary>" +
-    (hasKey ? "" : '<p class="muted small" style="margin:.5rem 0 0">Abra a clínica no Google Maps e copie os dados para cá. Só nome e WhatsApp são obrigatórios.</p>') +
+  var manual = '<section class="card"><details><summary>Cadastrar clínica à mão</summary>' +
+    ('<p class="muted small" style="margin:.5rem 0 0">Abra a clínica no Google Maps e copie os dados para cá. Só nome e WhatsApp são obrigatórios.</p>') +
     '<form id="manualForm" class="grid2" style="margin-top:.8rem">' +
     '<label class="field">Nome da clínica*<input name="name" required></label>' +
     '<label class="field">WhatsApp / telefone*<input name="phone" inputmode="tel" required placeholder="(11) 99999-0000"></label>' +
@@ -471,9 +594,27 @@ function renderSearch() {
     '<label class="field">Nº de avaliações<input name="ratingCount" inputmode="numeric"></label>' +
     '<label class="field" style="grid-column:1/-1">Horários (um por linha)<textarea name="hours" rows="3" placeholder="segunda a sexta: 08:00–18:00"></textarea></label>' +
     '<div><button class="btn btn--primary">Adicionar' + (ghReady() ? " e publicar" : "") + "</button></div></form></details></section>";
-  if (hasKey) return html + manual;
-  return setupWarnings() + manual +
-    '<section class="card"><details><summary>Busca automática no Google</summary><p class="muted small">Precisa de uma chave do Google em Config. Sem ela, cadastre as clínicas acima.</p></details></section>';
+  return html + manual;
+}
+
+function visibleResults() {
+  var f = ui.filters;
+  return (ui.results || []).filter(function (r) {
+    return (!f.noSite || !r.website) && (!f.mobile || r.isMobile) && (!f.hideSaved || !getLead(r.placeId));
+  });
+}
+
+function renderOsmForm() {
+  var o = ui.osm;
+  var ufs = ["", "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
+  return '<section class="card"><form id="osmForm" class="grid2">' +
+    '<label class="field">Cidade (vazio = Brasil inteiro)<input name="city" value="' + esc(o.city) + '" placeholder="Ex.: Campinas"></label>' +
+    '<label class="field">Estado<select name="uf">' + ufs.map(function (u) { return "<option" + (u === o.uf ? " selected" : "") + ' value="' + u + '">' + (u || "Todos") + "</option>"; }).join("") + "</select></label>" +
+    '<div class="row" style="align-self:end"><label class="chk"><input type="checkbox" name="phone"' + (o.phone ? " checked" : "") + '>Só com telefone</label>' +
+    '<button class="btn btn--primary"' + (ui.busy ? " disabled" : "") + ">" + icon("search") + (ui.busy ? "Carregando…" : "Buscar") + "</button></div></form>" +
+    '<p class="muted small" style="margin:.6rem 0 0">Fonte: OpenStreetMap (grátis, sem chave). ' +
+    (ui.busy ? "Baixando os dentistas do Brasil, pode levar até 1 minuto na primeira vez…" : "A primeira busca baixa a lista do Brasil todo; depois filtra na hora. Nem toda clínica está no mapa e não há nota do Google.") +
+    "</p></section>";
 }
 
 function renderQueue() {
@@ -589,14 +730,22 @@ document.addEventListener("click", function (e) {
   var id = a.getAttribute("data-id"), l = id && getLead(id);
   switch (a.getAttribute("data-action")) {
     case "selAll":
-      (ui.results || []).forEach(function (r) { if (!getLead(r.placeId)) ui.selected[r.placeId] = true; }); render(); break;
+      visibleResults().filter(function (r) { return !getLead(r.placeId); }).slice(0, 30)
+        .forEach(function (r) { ui.selected[r.placeId] = true; });
+      render(); break;
     case "selNone": ui.selected = {}; render(); break;
     case "saveSel": {
-      var chosen = (ui.results || []).filter(function (r) { return ui.selected[r.placeId]; });
-      var leads = addLeads(chosen, ui.query);
-      ui.selected = {};
-      toast(leads.length + " salva(s).");
-      if (ghReady()) publish(leads); else render();
+      var chosen = (ui.results || []).filter(function (r) { return ui.selected[r.placeId]; }).map(function (r) {
+        var c = Object.assign({}, r); delete c.named; return c;
+      });
+      ui.busy = true; render();
+      fillCities(chosen).then(function (places) {
+        places.forEach(function (p) { delete p.lat; delete p.lon; });
+        var leads = addLeads(places, ui.query);
+        ui.selected = {}; ui.busy = false;
+        toast(leads.length + " salva(s).");
+        if (ghReady()) publish(leads); else render();
+      });
       break;
     }
     case "publishOne": if (l) publish([l]); break;
@@ -691,6 +840,15 @@ document.addEventListener("submit", function (e) {
       rows.forEach(function (r) { if (r.whatsapp && !getLead(r.placeId)) ui.selected[r.placeId] = true; });
       if (!rows.length) toast("Nenhuma clínica encontrada.");
     }).catch(function (err) { toast(err.message || String(err)); })
+      .then(function () { ui.busy = false; render(); });
+  } else if (form.id === "osmForm") {
+    ui.osm = { city: String(fd.get("city") || "").trim(), uf: String(fd.get("uf") || ""), phone: Boolean(fd.get("phone")) };
+    ui.query = "osm: " + (ui.osm.city || "Brasil") + (ui.osm.uf ? " " + ui.osm.uf : "");
+    ui.busy = true; render();
+    searchOsm(ui.osm.city, ui.osm.uf, ui.osm.phone).then(function (rows) {
+      ui.results = rows; ui.selected = {};
+      if (!rows.length) toast("Nenhum dentista encontrado com esses filtros.");
+    }).catch(function (err) { toast("Não consegui buscar: " + (err.message || err) + ". Tente de novo em instantes."); })
       .then(function () { ui.busy = false; render(); });
   } else if (form.id === "manualForm") {
     var wa = toWhatsapp(fd.get("phone"));
